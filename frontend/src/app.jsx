@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { queryAssistant } from "./services/api";
 import QueryInput from "./components/QueryInput";
-import AnswerCard from "./components/AnswerCard";
+import AnswerCard from "./components/ResponseCard";
 import SourcePanel from "./components/SourcePanel";
-//import ComparisonTable from "./components/ComparisonTable";
+import ComparisonTable from "./components/ComparisonTable";
 import { AlertCircle } from "lucide-react";
 
 function App() {
