@@ -1,27 +1,45 @@
-const STATUS_CONFIG = {
+const STATUS_STYLES = {
   urgent: {
-    classes: "bg-red-50 text-red-700 border-red-200",
     dot: "bg-red-500",
+    bg: "bg-red-500/10",
+    text: "text-red-400",
+    border: "border-red-500/20",
+    label: "Urgent",
   },
   normal: {
-    classes: "bg-emerald-50 text-emerald-700 border-emerald-200",
     dot: "bg-emerald-500",
-  },
-  loading: {
-    classes: "bg-primary-50 text-primary-700 border-primary-200",
-    dot: "bg-primary-500 animate-pulse",
+    bg: "bg-emerald-500/10",
+    text: "text-emerald-400",
+    border: "border-emerald-500/20",
+    label: "Normal",
   },
   online: {
-    classes: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    dot: "bg-emerald-500",
+    dot: "bg-emerald-500 animate-pulse",
+    bg: "bg-emerald-500/10",
+    text: "text-emerald-400",
+    border: "border-emerald-500/20",
+    label: "Online",
   },
   offline: {
-    classes: "bg-red-50 text-red-700 border-red-200",
     dot: "bg-red-500",
+    bg: "bg-red-500/10",
+    text: "text-red-400",
+    border: "border-red-500/20",
+    label: "Offline",
+  },
+  loading: {
+    dot: "bg-primary-400 animate-pulse",
+    bg: "bg-primary-500/10",
+    text: "text-primary-400",
+    border: "border-primary-500/20",
+    label: "Loading",
   },
   idle: {
-    classes: "bg-slate-100 text-slate-600 border-slate-200",
-    dot: "bg-slate-400",
+    dot: "bg-slate-500",
+    bg: "bg-white/5",
+    text: "text-slate-400",
+    border: "border-white/10",
+    label: "Idle",
   },
 };
 
@@ -34,16 +52,16 @@ const getLabel = (value) => {
 
 export default function StatusBadge({ value, tone, small = false }) {
   const resolvedTone = tone || String(value || "").toLowerCase();
-  const config = STATUS_CONFIG[resolvedTone] || STATUS_CONFIG.idle;
+  const style = STATUS_STYLES[resolvedTone] || STATUS_STYLES.idle;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-semibold border rounded-full ${config.classes} ${
+      className={`inline-flex items-center gap-1.5 rounded-full border ${style.bg} ${style.text} ${style.border} font-semibold ${
         small ? "text-[11px] px-2 py-0.5" : "text-xs px-2.5 py-1"
       }`}
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${config.dot}`} />
-      {getLabel(value || resolvedTone)}
+      <span className={`w-1.5 h-1.5 rounded-full ${style.dot} ${small ? "w-1 h-1" : ""}`} />
+      {getLabel(value) || style.label}
     </span>
   );
 }

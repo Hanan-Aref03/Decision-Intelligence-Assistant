@@ -1,149 +1,130 @@
-import React from "react";
 import {
   BarChart3,
-  TrendingUp,
+  Zap,
   Clock,
   DollarSign,
   Bot,
-  BrainCircuit,
-  CheckCircle2,
-  AlertTriangle,
+  TrendingUp,
+  Trophy,
 } from "lucide-react";
+import StatusBadge from "./StatusBadge";
 
 const ComparisonTable = ({ mlPrediction, llmZeroShot }) => {
-  const mlLabel = mlPrediction?.label?.toLowerCase?.() || "unknown";
-  const llmLabel = llmZeroShot?.label?.toLowerCase?.() || "unknown";
-
   const rows = [
     {
       metric: "Prediction",
-      icon: <TrendingUp className="w-4 h-4 text-primary-500" />,
-      ml: {
-        text: mlLabel === "urgent" ? "Urgent" : "Normal",
-        badge:
-          mlLabel === "urgent"
-            ? "bg-red-50 text-red-700 border-red-200"
-            : "bg-emerald-50 text-emerald-700 border-emerald-200",
-        icon:
-          mlLabel === "urgent" ? (
-            <AlertTriangle className="w-3.5 h-3.5" />
-          ) : (
-            <CheckCircle2 className="w-3.5 h-3.5" />
-          ),
-      },
-      llm: {
-        text: llmLabel === "urgent" ? "Urgent" : "Normal",
-        badge:
-          llmLabel === "urgent"
-            ? "bg-red-50 text-red-700 border-red-200"
-            : "bg-emerald-50 text-emerald-700 border-emerald-200",
-        icon:
-          llmLabel === "urgent" ? (
-            <AlertTriangle className="w-3.5 h-3.5" />
-          ) : (
-            <CheckCircle2 className="w-3.5 h-3.5" />
-          ),
-      },
+      ml: <StatusBadge value={mlPrediction?.label} />,
+      llm: <StatusBadge value={llmZeroShot?.label} />,
+      icon: <TrendingUp size={15} className="text-accent-cyan" />,
     },
     {
-      metric: "Confidence",
-      icon: <BrainCircuit className="w-4 h-4 text-primary-500" />,
-      ml: {
-        text: `${Math.round((mlPrediction?.confidence || 0) * 100)}%`,
-        badge: "bg-slate-50 text-slate-700 border-slate-200",
-      },
-      llm: {
-        text: llmZeroShot?.reasoning || "—",
-        badge: "bg-slate-50 text-slate-700 border-slate-200",
-      },
+      metric: "Confidence / Reasoning",
+      ml: (
+        <span className="text-white font-semibold">
+          {Math.round((mlPrediction?.confidence || 0) * 100)}%
+        </span>
+      ),
+      llm: (
+        <span className="text-slate-300 text-xs leading-relaxed">
+          {llmZeroShot?.reasoning || "—"}
+        </span>
+      ),
+      icon: <Bot size={15} className="text-accent-purple" />,
     },
     {
       metric: "Latency",
-      icon: <Clock className="w-4 h-4 text-primary-500" />,
-      ml: {
-        text: `${mlPrediction?.latency_ms?.toFixed(1) || "—"} ms`,
-        badge: "bg-slate-50 text-slate-700 border-slate-200",
-      },
-      llm: {
-        text: `${llmZeroShot?.latency_ms?.toFixed(1) || "—"} ms`,
-        badge: "bg-slate-50 text-slate-700 border-slate-200",
-      },
+      ml: (
+        <span className="text-white font-semibold">
+          {mlPrediction?.latency_ms?.toFixed(2) || "—"} ms
+        </span>
+      ),
+      llm: (
+        <span className="text-white font-semibold">
+          {llmZeroShot?.latency_ms?.toFixed(2) || "—"} ms
+        </span>
+      ),
+      icon: <Clock size={15} className="text-primary-400" />,
     },
     {
       metric: "Cost",
-      icon: <DollarSign className="w-4 h-4 text-primary-500" />,
-      ml: {
-        text: `$${(mlPrediction?.cost || 0).toFixed(6)}`,
-        badge: "bg-slate-50 text-slate-700 border-slate-200",
-      },
-      llm: {
-        text: `$${(llmZeroShot?.cost || 0).toFixed(6)}`,
-        badge: "bg-slate-50 text-slate-700 border-slate-200",
-      },
+      ml: (
+        <span className="text-accent-emerald font-semibold">
+          ${(mlPrediction?.cost || 0).toFixed(6)}
+        </span>
+      ),
+      llm: (
+        <span className="text-accent-emerald font-semibold">
+          ${(llmZeroShot?.cost || 0).toFixed(6)}
+        </span>
+      ),
+      icon: <DollarSign size={15} className="text-accent-emerald" />,
     },
   ];
 
+  const mlCost = mlPrediction?.cost || 0;
+  const llmCost = llmZeroShot?.cost || 0;
+  const mlLatency = mlPrediction?.latency_ms || Infinity;
+  const llmLatency = llmZeroShot?.latency_ms || Infinity;
+
+  const mlWinsCost = mlCost <= llmCost;
+  const mlWinsSpeed = mlLatency <= llmLatency;
+
   return (
-    <div className="card overflow-hidden">
-      <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
-        <BarChart3 className="w-4 h-4 text-primary-600" />
-        <h3 className="font-semibold text-slate-800 text-sm">
-          ML vs LLM Priority Comparison
-        </h3>
+    <section className="glass-card glow-border overflow-hidden animate-fade-in-up">
+      <div className="px-5 py-4 bg-gradient-to-r from-primary-500/10 to-accent-purple/10 border-b border-white/10">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500/20 to-accent-purple/20 border border-primary-500/20 flex items-center justify-center">
+            <BarChart3 className="w-5 h-5 text-primary-400" />
+          </div>
+          <div>
+            <h3 className="font-bold text-white text-sm">Decision Comparison</h3>
+            <p className="text-[11px] text-slate-400">ML Random Forest vs LLM Zero-Shot</p>
+          </div>
+        </div>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[500px]">
           <thead>
-            <tr className="border-b border-slate-100">
-              <th className="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider w-36">
+            <tr className="border-b border-white/5">
+              <th className="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 Metric
               </th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                <span className="inline-flex items-center gap-1.5">
-                  <Bot className="w-3.5 h-3.5" />
+              <th className="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="flex items-center gap-1.5">
+                  <Zap size={12} className="text-primary-400" />
                   ML Random Forest
-                </span>
+                  {(mlWinsCost || mlWinsSpeed) && (
+                    <Trophy size={12} className="text-amber-400" />
+                  )}
+                </div>
               </th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                <span className="inline-flex items-center gap-1.5">
-                  <BrainCircuit className="w-3.5 h-3.5" />
+              <th className="px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="flex items-center gap-1.5">
+                  <Bot size={12} className="text-accent-purple" />
                   LLM Zero-Shot
-                </span>
+                  {(!mlWinsCost || !mlWinsSpeed) && (
+                    <Trophy size={12} className="text-amber-400" />
+                  )}
+                </div>
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-white/5">
             {rows.map((row, idx) => (
-              <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
-                <td className="px-5 py-3.5">
-                  <span className="inline-flex items-center gap-2 font-medium text-slate-700">
-                    {row.icon}
-                    {row.metric}
-                  </span>
+              <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
+                <td className="px-5 py-4 text-sm text-slate-300 flex items-center gap-2.5">
+                  {row.icon}
+                  <span>{row.metric}</span>
                 </td>
-                <td className="px-5 py-3.5">
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${row.ml.badge}`}
-                  >
-                    {row.ml.icon && <span>{row.ml.icon}</span>}
-                    {row.ml.text}
-                  </span>
-                </td>
-                <td className="px-5 py-3.5">
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${row.llm.badge}`}
-                  >
-                    {row.llm.icon && <span>{row.llm.icon}</span>}
-                    {row.llm.text}
-                  </span>
-                </td>
+                <td className="px-5 py-4 text-sm">{row.ml}</td>
+                <td className="px-5 py-4 text-sm">{row.llm}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   );
 };
 

@@ -1,16 +1,26 @@
-import React from "react";
-import { Brain, FileText, Clock, DollarSign, Hash } from "lucide-react";
+import {
+  Brain,
+  FileText,
+  Clock,
+  DollarSign,
+  Hash,
+  Sparkles,
+} from "lucide-react";
 
-const VARIANTS = {
+const variants = {
   primary: {
-    badge: "bg-primary-50 text-primary-700 border-primary-200",
-    iconBg: "bg-primary-100",
-    iconColor: "text-primary-600",
+    icon: <Brain className="w-5 h-5" />,
+    gradient: "from-primary-500/20 to-primary-600/5",
+    border: "border-primary-500/20",
+    iconBg: "bg-primary-500/15 text-primary-400",
+    accent: "text-primary-400",
   },
   secondary: {
-    badge: "bg-slate-50 text-slate-700 border-slate-200",
-    iconBg: "bg-slate-100",
-    iconColor: "text-slate-600",
+    icon: <Sparkles className="w-5 h-5" />,
+    gradient: "from-accent-purple/20 to-accent-purple/5",
+    border: "border-accent-purple/20",
+    iconBg: "bg-accent-purple/15 text-accent-purple",
+    accent: "text-accent-purple",
   },
 };
 
@@ -23,61 +33,53 @@ const AnswerCard = ({
   cost,
   variant = "primary",
 }) => {
-  const v = VARIANTS[variant] || VARIANTS.primary;
+  const v = variants[variant];
 
   return (
-    <div className="card overflow-hidden flex flex-col h-full">
+    <div
+      className={`glass-card border ${v.border} overflow-hidden animate-fade-in-up glow-border`}
+    >
       {/* Header */}
-      <div className="px-5 py-4 border-b border-slate-100">
-        <div className="flex items-center gap-2 mb-1">
-          <div className={`w-8 h-8 rounded-lg ${v.iconBg} flex items-center justify-center`}>
-            {variant === "primary" ? (
-              <Brain className={`w-4 h-4 ${v.iconColor}`} />
-            ) : (
-              <FileText className={`w-4 h-4 ${v.iconColor}`} />
-            )}
+      <div
+        className={`px-5 py-4 bg-gradient-to-r ${v.gradient} border-b ${v.border}`}
+      >
+        <div className="flex items-center gap-2.5">
+          <div className={`w-9 h-9 rounded-xl ${v.iconBg} flex items-center justify-center`}>
+            {v.icon}
           </div>
           <div>
-            <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
-            {subtitle && (
-              <p className="text-xs text-slate-400">{subtitle}</p>
-            )}
+            <h3 className="font-bold text-white text-sm">{title}</h3>
+            <p className="text-[11px] text-slate-400">{subtitle}</p>
           </div>
-        </div>
-        {/* Metrics */}
-        <div className="flex flex-wrap gap-2 mt-3">
-          <span
-            className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border ${v.badge}`}
-          >
-            <Clock className="w-3 h-3" />
-            {latency?.toFixed(0) ?? "—"} ms
-          </span>
-          <span
-            className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border ${v.badge}`}
-          >
-            <DollarSign className="w-3 h-3" />
-            ${(cost ?? 0).toFixed(5)}
-          </span>
-          <span
-            className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border ${v.badge}`}
-          >
-            <Hash className="w-3 h-3" />
-            {tokens ?? 0} tok
-          </span>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="p-5 flex-1">
-        <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-          {answer || (
-            <span className="text-slate-400 italic">No answer generated.</span>
-          )}
+      {/* Metrics */}
+      <div className="px-5 py-3 flex flex-wrap gap-3 border-b border-white/5 text-xs">
+        <Metric value={latency?.toFixed(0) || "—"} unit="ms" icon={<Clock className={`w-3 h-3 ${v.accent}`} />} />
+        <Metric value={tokens?.toLocaleString() || "—"} unit="tokens" icon={<Hash className={`w-3 h-3 ${v.accent}`} />} />
+        <Metric value={`$${cost?.toFixed(6) || "0"}`} unit="cost" icon={<DollarSign className={`w-3 h-3 ${v.accent}`} />} />
+      </div>
+
+      {/* Answer */}
+      <div className="p-5 text-sm text-slate-300 leading-relaxed whitespace-pre-wrap min-h-[120px]">
+        <p className={answer ? "" : "text-slate-600 italic"}>
+          {answer || "No answer generated."}
         </p>
       </div>
     </div>
   );
 };
+
+function Metric({ value, unit, icon }) {
+  return (
+    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/5 text-slate-400">
+      {icon}
+      <span className="text-slate-300 font-medium">{value}</span>
+      <span className="text-slate-600">{unit}</span>
+    </div>
+  );
+}
 
 export default AnswerCard;
 

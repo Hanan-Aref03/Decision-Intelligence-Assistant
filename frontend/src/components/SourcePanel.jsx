@@ -1,56 +1,67 @@
+import { Database, Target } from "lucide-react";
 import StatusBadge from "./StatusBadge";
-import { Database, FileSearch } from "lucide-react";
 
-const formatSimilarity = (value) =>
-  typeof value === "number" ? `${Math.round(value * 100)}%` : "N/A";
+const formatSimilarity = (value) => {
+  if (typeof value !== "number") return "N/A";
+  const pct = Math.round(value * 100);
+  const color =
+    pct >= 80 ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" :
+    pct >= 60 ? "text-amber-400 bg-amber-500/10 border-amber-500/20" :
+    "text-slate-400 bg-white/5 border-white/10";
+  return { text: `${pct}% match`, color };
+};
 
 export default function SourcePanel({ tickets = [] }) {
   return (
-    <div className="card h-full flex flex-col">
-      <div className="px-5 py-4 border-b border-slate-100">
-        <div className="flex items-center gap-2 mb-1">
-          <Database className="w-4 h-4 text-primary-600" />
-          <h3 className="font-semibold text-slate-800 text-sm">
-            Retrieved Context
-          </h3>
+    <section className="glass-card glow-border overflow-hidden animate-fade-in-up h-full">
+      <div className="px-5 py-4 bg-gradient-to-r from-accent-cyan/10 to-primary-500/10 border-b border-white/10">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-cyan/20 to-primary-500/20 border border-accent-cyan/20 flex items-center justify-center">
+            <Database className="w-5 h-5 text-accent-cyan" />
+          </div>
+          <div>
+            <h3 className="font-bold text-white text-sm">Retrieved Context</h3>
+            <p className="text-[11px] text-slate-400">Similar historical tickets</p>
+          </div>
         </div>
-        <p className="text-xs text-slate-500">
-          Top similar tickets from the vector store.
-        </p>
       </div>
 
-      <div className="p-4 flex-1">
+      <div className="p-4 space-y-3 max-h-[500px] overflow-y-auto">
         {tickets.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-8 text-slate-400">
-            <FileSearch className="w-8 h-8 mb-2 text-slate-300" />
-            <p className="text-sm">No tickets retrieved yet.</p>
-            <p className="text-xs mt-0.5">Submit a query to see results.</p>
+          <div className="text-center py-8">
+            <Target className="w-8 h-8 text-slate-600 mx-auto mb-3" />
+            <p className="text-sm text-slate-500">
+              Submit a query to see which tickets were retrieved.
+            </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {tickets.map((ticket, index) => (
-              <div
+          tickets.map((ticket, index) => {
+            const sim = formatSimilarity(ticket.similarity);
+            return (
+              <article
                 key={`${ticket.priority}-${index}`}
-                className="bg-slate-50 rounded-lg border border-slate-100 p-3.5 transition-all hover:border-primary-200 hover:shadow-sm"
+                className="group rounded-xl bg-white/[0.03] border border-white/5 p-4 hover:border-white/10 hover:bg-white/[0.05] transition-all"
               >
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs font-bold text-slate-500">
-                    #{index + 1}
+                <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    Ticket {index + 1}
                   </span>
                   <StatusBadge value={ticket.priority} small />
-                  <span className="ml-auto text-[11px] font-semibold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">
-                    {formatSimilarity(ticket.similarity)} match
+                  <span
+                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${sim.color}`}
+                  >
+                    {sim.text}
                   </span>
                 </div>
-                <p className="text-xs text-slate-700 leading-relaxed">
+                <p className="text-sm text-slate-300 leading-relaxed">
                   {ticket.text}
                 </p>
-              </div>
-            ))}
-          </div>
+              </article>
+            );
+          })
         )}
       </div>
-    </div>
+    </section>
   );
 }
 

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { queryAssistant } from "./services/api";
+import AnimatedBackground from "./components/AnimatedBackground";
 import QueryInput from "./components/QueryInput";
 import AnswerCard from "./components/ResponseCard";
 import SourcePanel from "./components/SourcePanel";
@@ -11,6 +12,10 @@ import {
   Zap,
   BarChart3,
   MessageSquare,
+  Cpu,
+  BrainCircuit,
+  ArrowRight,
+  Activity,
 } from "lucide-react";
 
 function App() {
@@ -29,7 +34,8 @@ function App() {
       console.error(err);
       setError(
         err.response?.data?.detail ||
-          "Failed to get response from the assistant. Please try again."
+          err.message ||
+          "Failed to connect to backend. Make sure it's running on port 8000."
       );
     } finally {
       setLoading(false);
@@ -37,49 +43,74 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen relative">
+      <AnimatedBackground />
+
       {/* Header */}
-      <header className="bg-white border-b border-slate-200/80 sticky top-0 z-50">
+      <header className="sticky top-0 z-50 border-b border-white/5 bg-slate-950/60 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3">
-              <div className="bg-primary-600 rounded-lg p-2 shadow-glow-blue">
-                <Sparkles className="w-5 h-5 text-white" />
+              <div className="relative">
+                <div className="bg-gradient-to-br from-primary-500 to-accent-purple rounded-xl p-2 shadow-glow animate-pulse-glow">
+                  <Sparkles className="w-5 h-5 text-white" />
+                </div>
               </div>
               <div>
-                <h1 className="text-lg font-bold text-slate-900 tracking-tight">
-                  Decision Intelligence
+                <h1 className="text-lg font-bold text-white tracking-tight">
+                  Decision{" "}
+                  <span className="gradient-text">Intelligence</span>
                 </h1>
-                <p className="text-xs text-slate-500 -mt-0.5">
-                  RAG · ML · LLM Comparison
+                <p className="text-[11px] text-slate-400 -mt-0.5 tracking-wide">
+                  RAG · ML · LLM Comparison Engine
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-3">
               <StatusBadge value="online" tone="online" small />
-              <span className="text-xs text-slate-400 hidden sm:inline">
-                Powered by Gemini & Random Forest
-              </span>
+              <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500 bg-white/5 px-3 py-1.5 rounded-full border border-white/5">
+                <Cpu className="w-3 h-3 text-primary-400" />
+                Gemini + Random Forest
+              </div>
             </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
         <div className="space-y-6">
           {/* Hero intro */}
           {!result && !loading && !error && (
-            <div className="text-center py-10 animate-fade-in-up">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-50 mb-5 shadow-glow-blue">
-                <MessageSquare className="w-7 h-7 text-primary-600" />
+            <div className="text-center py-12 animate-fade-in-up">
+              <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-500/20 to-accent-purple/20 border border-primary-500/20 mb-6 shadow-glow">
+                <BrainCircuit className="w-10 h-10 text-primary-400" />
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 tracking-tight">
-                Customer Support Intelligence
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-3 tracking-tight">
+                Customer Support{" "}
+                <span className="gradient-text">Intelligence</span>
               </h2>
-              <p className="text-slate-500 max-w-lg mx-auto text-sm sm:text-base">
+              <p className="text-slate-400 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
                 Submit a support ticket query and compare RAG-powered answers
-                against ML and LLM priority predictions side by side.
+                against ML and LLM priority predictions — all in real time.
               </p>
+
+              {/* Feature pills */}
+              <div className="flex flex-wrap justify-center gap-3 mt-8">
+                {[
+                  { icon: MessageSquare, text: "RAG Retrieval" },
+                  { icon: Cpu, text: "ML Prediction" },
+                  { icon: Zap, text: "LLM Zero-Shot" },
+                  { icon: Activity, text: "Latency/Cost" },
+                ].map(({ icon: Icon, text }) => (
+                  <div
+                    key={text}
+                    className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-slate-300"
+                  >
+                    <Icon className="w-3.5 h-3.5 text-primary-400" />
+                    {text}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -88,29 +119,50 @@ function App() {
 
           {/* Loading state */}
           {loading && (
-            <div className="card p-8 text-center animate-fade-in-up">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary-50 mb-4">
-                <Zap className="w-6 h-6 text-primary-600 animate-pulse" />
+            <div className="glass-card-strong p-8 text-center animate-fade-in-up">
+              <div className="relative inline-flex items-center justify-center w-16 h-16 mb-5">
+                <div className="absolute inset-0 rounded-full bg-primary-500/20 animate-ping" />
+                <div className="relative bg-gradient-to-br from-primary-500 to-accent-purple rounded-2xl p-4 shadow-glow">
+                  <Zap className="w-7 h-7 text-white animate-pulse" />
+                </div>
               </div>
-              <h3 className="text-lg font-semibold text-slate-800 mb-1">
-                Analyzing your query...
+              <h3 className="text-xl font-bold text-white mb-2">
+                Analyzing your query
               </h3>
-              <p className="text-sm text-slate-500">
-                Retrieving tickets, generating answers, and running predictions.
+              <p className="text-sm text-slate-400">
+                Retrieving tickets, generating answers, and running predictions...
               </p>
-              <div className="mt-5 flex justify-center gap-1.5">
-                <div className="w-2 h-2 rounded-full bg-primary-400 animate-bounce" style={{ animationDelay: "0ms" }} />
-                <div className="w-2 h-2 rounded-full bg-primary-400 animate-bounce" style={{ animationDelay: "150ms" }} />
-                <div className="w-2 h-2 rounded-full bg-primary-400 animate-bounce" style={{ animationDelay: "300ms" }} />
+              <div className="mt-6 flex justify-center gap-2">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-primary-400 to-accent-cyan animate-bounce"
+                    style={{ animationDelay: `${i * 150}ms` }}
+                  />
+                ))}
               </div>
             </div>
           )}
 
           {/* Error display */}
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3 text-red-700 animate-fade-in-up">
-              <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" />
-              <div className="text-sm">{error}</div>
+            <div className="glass-card border-red-500/20 p-5 flex items-start gap-4 animate-fade-in-up">
+              <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
+                <AlertCircle className="w-5 h-5 text-red-400" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-red-300 text-sm mb-1">
+                  Connection Error
+                </h4>
+                <p className="text-sm text-slate-400 leading-relaxed">{error}</p>
+                <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+                  <ArrowRight className="w-3 h-3" />
+                  Make sure backend is running:{" "}
+                  <code className="bg-white/5 px-2 py-0.5 rounded text-primary-400">
+                    cd backend && uv run uvicorn main:app --reload
+                  </code>
+                </div>
+              </div>
             </div>
           )}
 
@@ -118,14 +170,21 @@ function App() {
           {result && !loading && (
             <div className="space-y-6 animate-fade-in-up">
               {/* Stats bar */}
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100">
-                  <BarChart3 className="w-3.5 h-3.5 text-primary-600" />
-                  Total latency: <strong className="text-slate-700">{result.total_latency_ms?.toFixed(0)} ms</strong>
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100">
-                  Retrieved tickets: <strong className="text-slate-700">{result.retrieved_tickets?.length || 0}</strong>
-                </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs">
+                  <BarChart3 className="w-3.5 h-3.5 text-primary-400" />
+                  <span className="text-slate-400">Total latency:</span>
+                  <span className="text-white font-bold">
+                    {result.total_latency_ms?.toFixed(0)} ms
+                  </span>
+                </div>
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs">
+                  <MessageSquare className="w-3.5 h-3.5 text-accent-cyan" />
+                  <span className="text-slate-400">Retrieved:</span>
+                  <span className="text-white font-bold">
+                    {result.retrieved_tickets?.length || 0} tickets
+                  </span>
+                </div>
               </div>
 
               {/* Two answers side by side */}
@@ -167,10 +226,10 @@ function App() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-200/80 bg-white mt-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-slate-400">
-          Decision Intelligence Assistant — real-time comparison of RAG, ML,
-          and LLM for customer support.
+      <footer className="border-t border-white/5 bg-slate-950/60 backdrop-blur-xl mt-16 relative z-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-slate-500">
+          Decision Intelligence Assistant — real-time comparison of RAG, ML, and
+          LLM for customer support.
         </div>
       </footer>
     </div>
