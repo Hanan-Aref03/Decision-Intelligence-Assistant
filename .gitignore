@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.env
+.uv-cache/
+requirements.txt
+node_modules/
+
+# Large cache / generated data
+.hf-cache/
+vector_store/
+logs/
+*.sqlite3
+*.bin
+*.zip
