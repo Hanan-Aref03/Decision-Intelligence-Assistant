@@ -213,7 +213,7 @@ This was built as a project for the IE Bootcamp. Feel free to fork and extend �
 
 ## 📄 License
 
-MIT (or as required by your bootcamp – adjust accordingly)
+MIT
 
 ---
 
